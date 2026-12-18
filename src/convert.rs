@@ -1179,7 +1179,7 @@ fn unpack_to_rgba(img: &LvglImage) -> Result<RgbaImage> {
   // For alpha == 255 the operation is a no-op.
   let needs_unpremultiply = img.premultiplied || img.cf == ColorFormat::Argb8888Premultiplied;
   if needs_unpremultiply {
-    for pixel in out.chunks_exact_mut(4) {
+    for pixel in out.as_chunks_mut::<4>().0 {
       let a = pixel[3];
       if a == 0 {
         pixel[0] = 0;

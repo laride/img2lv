@@ -5,16 +5,16 @@ description = "Convert common static images to/from LVGL v9 image data, with nat
 edition     = "2021"
 license     = "MIT"
 name        = "img2lv"
-version     = "0.2.1"
+version     = "0.2.2"
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-base64      = "0.22"
+base64      = "0.23"
 exoquant    = "0.2"
 image       = { version = "0.25", default-features = true }
-lz4_flex    = "0.13"
+lz4_flex    = "0.14"
 napi        = "3.0.0"
 napi-derive = "3.0.0"
 png         = "0.18"
