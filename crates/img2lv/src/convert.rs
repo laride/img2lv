@@ -18,6 +18,10 @@ pub struct LvglImage {
 }
 
 impl LvglImage {
+  fn is_premultiplied(&self) -> bool {
+    self.premultiplied || self.cf == ColorFormat::Argb8888Premultiplied
+  }
+
   pub fn from_dynamic(img: DynamicImage, options: ConvertOptions) -> Result<Self> {
     let rgba = img.to_rgba8();
     Self::from_rgba(&rgba, options)
@@ -342,7 +346,7 @@ pub fn lvgl_info(input: &[u8], format: InputFormat) -> Result<ImageInfo> {
     cf: image.cf,
     stride: image.stride,
     compressed: image.flags & 8 != 0,
-    premultiplied: image.premultiplied,
+    premultiplied: image.is_premultiplied(),
   })
 }
 fn parse_lvgl(input: &[u8], format: InputFormat) -> Result<LvglImage> {
@@ -605,8 +609,7 @@ fn unpack_to_rgba(img: &LvglImage) -> Result<RgbaImage> {
   // The inverse formula is:  channel_straight = channel_premult * 255 / alpha  (rounded)
   // For alpha == 0 all channels are set to 0 (fully transparent, RGB is undefined).
   // For alpha == 255 the operation is a no-op.
-  let needs_unpremultiply = img.premultiplied || img.cf == ColorFormat::Argb8888Premultiplied;
-  if needs_unpremultiply {
+  if img.is_premultiplied() {
     for pixel in out.as_chunks_mut::<4>().0 {
       let a = pixel[3];
       if a == 0 {
