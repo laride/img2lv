@@ -82,6 +82,9 @@ export interface DecodeOptions {
   isCArray?: boolean
 }
 
+/** Preview the C symbol used by imageToC when outputName is omitted. */
+export declare function generateCSymbol(inputName: string): string
+
 /**
  * Convert a common image (PNG, JPEG, WebP, BMP, etc.) into an LVGL v9 binary
  * blob that can be written straight to a `.bin` file.

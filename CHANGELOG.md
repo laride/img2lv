@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added the `img2lv` Rust library and a default `cli` feature for single-file and recursive conversion and inspection.
+- Added `generateCSymbol` for previewing automatically derived C symbols. Explicit invalid symbols now return an error.
 - Added coordinated crates.io and npm releases.
 
 ### Changed

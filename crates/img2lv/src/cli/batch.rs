@@ -14,11 +14,22 @@ pub struct Task {
 }
 
 fn symbol(path: &Path) -> String {
-  let mut s = String::from("img_");
-  for c in path.with_extension("").to_string_lossy().chars() {
-    s.push(if c.is_ascii_alphanumeric() { c } else { '_' });
+  let file = path.file_name().unwrap().to_string_lossy();
+  let stem = path.file_stem().unwrap().to_string_lossy();
+  let mut name = img2lv::generate_c_symbol(&file);
+  let corrected = name != stem.replace(['-', '.'], "_");
+  if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+    let prefix: String = parent
+      .to_string_lossy()
+      .chars()
+      .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+      .collect();
+    name = format!("img_{prefix}_{name}");
   }
-  s
+  if corrected {
+    eprintln!("warning: {}: using C symbol {name}", path.display());
+  }
+  name
 }
 
 fn accepts(action: &Action, path: &Path) -> bool {

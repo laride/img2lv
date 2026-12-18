@@ -22,7 +22,7 @@ For one file, the output extension selects the format unless overridden with `--
 
 Encoding defaults to I8 with one-byte alignment, a black background and no compression. Use `--cf AUTO` or `--cf OPTIMIZED` for automatic palette selection. See `img2lv encode --help` for all flags.
 
-Directory operations recurse in sorted order, skip symlink entries and unrelated extensions, and preserve relative paths. C symbols default to the extensionless relative path prefixed with `img_`, replacing punctuation with underscores. Override with `--name` for a single C file. Batch encoding skips TGA and AVIF inputs. Duplicate destinations, duplicate symbols and symlinks in output paths abort the batch before writing. Existing files require `--force`.
+Directory operations recurse in sorted order, skip symlink entries and unrelated extensions, and preserve relative paths. C output uses `generate_c_symbol` on the filename. Nested files also get a prefix derived from their relative directory, such as `img_icons_` for `icons/`. The CLI warns on stderr when it repairs a name beyond the usual replacement of hyphens and dots with underscores. Override with `--name` for a single C file. C symbols must be ASCII identifiers and cannot be C keywords. Batch encoding skips TGA and AVIF inputs. Duplicate destinations, duplicate symbols and symlinks in output paths abort the batch before writing. Existing files require `--force`.
 
 Conversion errors are reported to stderr and remaining files still run. Exit status is 0 on success, 1 on failure (including no matching files), or 2 for usage errors.
 
@@ -50,7 +50,7 @@ assert_eq!((info.width, info.height), (1, 1));
 # }
 ```
 
-The default format is I8. Use `ColorRequest::Auto` to select an indexed palette size or `ColorRequest::Optimized` to merge redundant transparent entries. Use `image_to_c` to generate C source. Pass a valid C identifier as the optional symbol name. Decode with `lvgl_to_png` or `lvgl_to_rgba`. Parsing C source is unavailable on wasm32.
+The default format is I8. Use `ColorRequest::Auto` to select an indexed palette size or `ColorRequest::Optimized` to merge redundant transparent entries. Use `image_to_c(input, symbol, options)` with an explicit ASCII C identifier. Invalid identifiers and C keywords return a parameter error. To derive a symbol from a filename, call `generate_c_symbol(filename)` first. For example, `123.png` becomes `img_123` and `my icon.png` becomes `my_icon`. Decode with `lvgl_to_png` or `lvgl_to_rgba`. Parsing C source is unavailable on wasm32.
 
 ## Generate firmware assets at build time
 
