@@ -1,6 +1,6 @@
 #![deny(clippy::all)]
 
-mod convert;
+use img2lv as convert;
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
@@ -137,8 +137,7 @@ fn options_to_convert(o: ConvertOptions) -> convert::ConvertOptions {
 /// the pixel payload (optionally compressed according to `options.compress`).
 #[napi]
 pub fn image_to_bin(input: Buffer, options: ConvertOptions) -> Result<Buffer> {
-  let result =
-    convert::image_to_lvgl_bin(&input, options_to_convert(options)).map_err(to_napi_err)?;
+  let result = convert::image_to_bin(&input, options_to_convert(options)).map_err(to_napi_err)?;
   Ok(result.into())
 }
 
@@ -154,7 +153,7 @@ pub fn image_to_c(
   output_name: Option<String>,
   options: ConvertOptions,
 ) -> Result<String> {
-  convert::image_to_lvgl_c(
+  convert::image_to_c(
     &input,
     &input_name,
     output_name.as_deref(),
@@ -170,8 +169,12 @@ pub struct DecodeOptions {
   pub is_c_array: Option<bool>,
 }
 
-fn decode_is_c_array(opts: Option<DecodeOptions>) -> bool {
-  opts.and_then(|o| o.is_c_array).unwrap_or(false)
+fn input_format(opts: Option<DecodeOptions>) -> convert::InputFormat {
+  if opts.and_then(|o| o.is_c_array).unwrap_or(false) {
+    convert::InputFormat::CArray
+  } else {
+    convert::InputFormat::Bin
+  }
 }
 
 /// Decode an LVGL image (binary blob or C array) back to a PNG `Buffer`.
@@ -182,7 +185,7 @@ fn decode_is_c_array(opts: Option<DecodeOptions>) -> bool {
 /// Note: C array parsing is not available on the WASM target.
 #[napi]
 pub fn lvgl_to_png(input: Buffer, options: Option<DecodeOptions>) -> Result<Buffer> {
-  let result = convert::lvgl_to_png(&input, decode_is_c_array(options)).map_err(to_napi_err)?;
+  let result = convert::lvgl_to_png(&input, input_format(options)).map_err(to_napi_err)?;
   Ok(result.into())
 }
 
@@ -196,7 +199,7 @@ pub fn lvgl_to_png(input: Buffer, options: Option<DecodeOptions>) -> Result<Buff
 /// `lvglHeight` to obtain the dimensions when needed.
 #[napi]
 pub fn lvgl_to_rgba(input: Buffer, options: Option<DecodeOptions>) -> Result<Buffer> {
-  let result = convert::lvgl_to_rgba(&input, decode_is_c_array(options)).map_err(to_napi_err)?;
+  let result = convert::lvgl_to_rgba(&input, input_format(options)).map_err(to_napi_err)?;
   Ok(result.into())
 }
 
@@ -205,8 +208,8 @@ pub fn lvgl_to_rgba(input: Buffer, options: Option<DecodeOptions>) -> Result<Buf
 /// available on the WASM target).
 #[napi]
 pub fn lvgl_width(input: Buffer, options: Option<DecodeOptions>) -> Result<u32> {
-  convert::lvgl_width(&input, decode_is_c_array(options))
-    .map(|v| v as u32)
+  convert::lvgl_info(&input, input_format(options))
+    .map(|v| v.width as u32)
     .map_err(to_napi_err)
 }
 
@@ -215,8 +218,8 @@ pub fn lvgl_width(input: Buffer, options: Option<DecodeOptions>) -> Result<u32> 
 /// available on the WASM target).
 #[napi]
 pub fn lvgl_height(input: Buffer, options: Option<DecodeOptions>) -> Result<u32> {
-  convert::lvgl_height(&input, decode_is_c_array(options))
-    .map(|v| v as u32)
+  convert::lvgl_info(&input, input_format(options))
+    .map(|v| v.height as u32)
     .map_err(to_napi_err)
 }
 
