@@ -35,7 +35,6 @@ fn accepts(action: &Action, path: &Path) -> bool {
         | "tif"
         | "tiff"
         | "ico"
-        | "tga"
         | "pnm"
         | "ppm"
         | "pgm"
@@ -43,7 +42,6 @@ fn accepts(action: &Action, path: &Path) -> bool {
         | "qoi"
         | "hdr"
         | "exr"
-        | "avif"
         | "ff"
     ),
     _ => matches!(ext.as_str(), "bin" | "c"),
@@ -116,6 +114,7 @@ pub fn plan(job: &Job) -> Result<Vec<Task>> {
     if let Some(output) = &task.output {
       for parent in output.ancestors().skip(1) {
         if paths.contains(&parent.to_string_lossy().to_lowercase())
+          || parent.is_symlink()
           || (parent.try_exists()? && !parent.is_dir())
         {
           return Err(format!("output directory conflict: {}", parent.display()).into());

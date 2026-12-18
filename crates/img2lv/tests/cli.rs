@@ -87,3 +87,48 @@ fn file_directory_conflicts_abort_before_writing() {
   cli(d, &["encode", "in", "-o", "out"], 1);
   assert!(!d.join("out").exists());
 }
+
+#[test]
+fn batch_skips_unsupported_formats_and_reports_intrinsic_premultiplication() {
+  let dir = tempfile::tempdir().unwrap();
+  let d = dir.path();
+  fs::create_dir(d.join("in")).unwrap();
+  fs::write(d.join("in/icon.ppm"), PIXEL).unwrap();
+  for name in ["icon.TGA", "icon.avif"] {
+    fs::write(d.join("in").join(name), []).unwrap();
+  }
+  cli(
+    d,
+    &[
+      "encode",
+      "in",
+      "-o",
+      "out",
+      "--cf",
+      "ARGB8888_PREMULTIPLIED",
+    ],
+    0,
+  );
+  let result = cli(d, &["info", "out", "--json"], 0);
+  let rows: Vec<serde_json::Value> = serde_json::from_slice(&result.stdout).unwrap();
+  assert_eq!(rows.len(), 1);
+  assert_eq!(rows[0]["premultiplied"], true);
+}
+
+#[cfg(unix)]
+#[test]
+fn force_rejects_aliased_output_directories_before_writing() {
+  let dir = tempfile::tempdir().unwrap();
+  let d = dir.path();
+  for sub in ["a", "b"] {
+    let path = d.join("in").join(sub);
+    fs::create_dir_all(&path).unwrap();
+    fs::write(path.join("icon.ppm"), PIXEL).unwrap();
+  }
+  fs::create_dir_all(d.join("out/a")).unwrap();
+  std::os::unix::fs::symlink("a", d.join("out/b")).unwrap();
+  let dest = d.join("out/a/icon.bin");
+  fs::write(&dest, b"original").unwrap();
+  cli(d, &["encode", "in", "-o", "out", "--force"], 1);
+  assert_eq!(fs::read(dest).unwrap(), b"original");
+}

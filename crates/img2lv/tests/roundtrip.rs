@@ -42,3 +42,22 @@ fn invalid_resources_return_errors() {
     assert!(lvgl_to_rgba(b"bad", fmt).is_err());
   }
 }
+
+#[test]
+fn metadata_distinguishes_straight_and_intrinsically_premultiplied_pixels() {
+  let source = b"P6\n1 1\n255\n\xff\0\0";
+  for (cf, expected) in [
+    (ColorFormat::Argb8888, false),
+    (ColorFormat::Argb8888Premultiplied, true),
+  ] {
+    let options = ConvertOptions {
+      cf: ColorRequest::Explicit(cf),
+      ..Default::default()
+    };
+    let bin = image_to_bin(source, options).unwrap();
+    let c = image_to_c(source, "icon.ppm", None, options).unwrap();
+    let info = lvgl_info(&bin, InputFormat::Bin).unwrap();
+    assert_eq!(info.premultiplied, expected);
+    assert_eq!(lvgl_info(c.as_bytes(), InputFormat::CArray).unwrap(), info);
+  }
+}

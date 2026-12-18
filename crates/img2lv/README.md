@@ -22,7 +22,7 @@ For one file, the output extension selects the format unless overridden with `--
 
 Encoding defaults to I8 with one-byte alignment, a black background and no compression. Use `--cf AUTO` or `--cf OPTIMIZED` for automatic palette selection. See `img2lv encode --help` for all flags.
 
-Directory operations recurse in sorted order, skip symlink entries and unrelated extensions, and preserve relative paths. C symbols default to the extensionless relative path prefixed with `img_`, replacing punctuation with underscores. Override with `--name` for a single C file. Duplicate destinations or symbols abort the batch before writing. Existing files require `--force`.
+Directory operations recurse in sorted order, skip symlink entries and unrelated extensions, and preserve relative paths. C symbols default to the extensionless relative path prefixed with `img_`, replacing punctuation with underscores. Override with `--name` for a single C file. Batch encoding skips TGA and AVIF inputs. Duplicate destinations, duplicate symbols and symlinks in output paths abort the batch before writing. Existing files require `--force`.
 
 Conversion errors are reported to stderr and remaining files still run. Exit status is 0 on success, 1 on failure (including no matching files), or 2 for usage errors.
 
