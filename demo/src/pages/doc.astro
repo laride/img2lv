@@ -23,17 +23,15 @@ const entries = Object.entries(modules).sort(([a], [b]) => {
       Auto-generated from <code>img2lv</code> TypeScript definitions.
     </p>
   </div>
-  {
-    entries.length > 0 ? (
-      <div class="markdown-body">
-        {entries.map(([, { Content }]) => (
-          <Content />
-        ))}
-      </div>
-    ) : (
-      <p>
-        Documentation not generated. Run <code>pnpm docs:gen</code> first.
-      </p>
-    )
-  }
+  {entries.length > 0 ? (
+    <div class="markdown-body">
+      {entries.map(([, { Content }]) => (
+        <Content />
+      ))}
+    </div>
+  ) : (
+    <p>
+      Documentation not generated. Run <code>pnpm docs:gen</code> first.
+    </p>
+  )}
 </Base>

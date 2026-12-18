@@ -16,7 +16,8 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
     <div class="dropzone" id="dropzone">
       <input type="file" accept="image/*" id="file-input" style="display:none" />
       <p class="dropzone-text">
-        <strong>Click to browse</strong> or drag and drop<br />
+        <strong>Click to browse</strong> or drag and drop
+        <br />
         <span style="font-size:0.85rem;margin-top:0.25rem;display:inline-block">PNG, JPEG, WebP, BMP, etc.</span>
       </p>
     </div>
@@ -30,19 +31,19 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
       <div class="form-group">
         <label class="form-label">Color Format</label>
         <select class="form-select" id="cf-select">
-          {
-            COLOR_FORMATS.map((fmt) => (
-              <option value={fmt} selected={fmt === 'OPTIMIZED'}>
-                {fmt}
-              </option>
-            ))
-          }
+          {COLOR_FORMATS.map((fmt) => (
+            <option value={fmt} selected={fmt === 'OPTIMIZED'}>
+              {fmt}
+            </option>
+          ))}
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Compression</label>
         <select class="form-select" id="compress-select">
-          {COMPRESS_METHODS.map((m) => <option value={m}>{m}</option>)}
+          {COMPRESS_METHODS.map((m) => (
+            <option value={m}>{m}</option>
+          ))}
         </select>
       </div>
       <div class="form-group">
@@ -68,8 +69,12 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
   </div>
 
   <div style="margin-top:1.25rem;display:flex;gap:0.75rem">
-    <button class="btn btn-primary" id="convert-btn" disabled>Convert</button>
-    <button class="btn btn-secondary" id="download-btn" style="display:none">Download</button>
+    <button class="btn btn-primary" id="convert-btn" disabled>
+      Convert
+    </button>
+    <button class="btn btn-secondary" id="download-btn" style="display:none">
+      Download
+    </button>
   </div>
 
   <div class="status-msg error" id="error-msg" style="display:none"></div>

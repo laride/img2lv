@@ -14,21 +14,21 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@types/node": "^26.1.1",
-    "astro": "^7.0.9",
-    "oxlint": "^1.73.0",
-    "prettier": "^3.9.5",
-    "prettier-plugin-astro": "^0.14.1",
+    "@types/node": "^26.6.12",
+    "astro": "^7.5.2",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "typedoc": "^0.28.20",
-    "typedoc-plugin-markdown": "^4.12.0",
+    "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
+    "@astrojs/check": "^0.9.12",
     "buffer": "^6.0.3",
-    "img2lv": "^0.2.1"
+    "img2lv": "^0.2.2"
   },
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@12.29.0",
   "prettier": {
     "printWidth": 120,
     "semi": false,

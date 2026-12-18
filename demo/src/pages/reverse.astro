@@ -12,7 +12,8 @@ import Base from '../layouts/Base.astro'
     <div class="dropzone" id="dropzone">
       <input type="file" accept=".bin,.lvgl" id="file-input" style="display:none" />
       <p class="dropzone-text">
-        <strong>Click to browse</strong> or drag and drop<br />
+        <strong>Click to browse</strong> or drag and drop
+        <br />
         <span style="font-size:0.85rem;margin-top:0.25rem;display:inline-block">LVGL binary file (.bin)</span>
       </p>
     </div>
@@ -22,8 +23,12 @@ import Base from '../layouts/Base.astro'
   </div>
 
   <div style="margin-top:1.25rem;display:flex;gap:0.75rem">
-    <button class="btn btn-primary" id="convert-btn" disabled>Convert</button>
-    <button class="btn btn-secondary" id="download-btn" style="display:none">Download PNG</button>
+    <button class="btn btn-primary" id="convert-btn" disabled>
+      Convert
+    </button>
+    <button class="btn btn-secondary" id="download-btn" style="display:none">
+      Download PNG
+    </button>
   </div>
 
   <div class="status-msg error" id="error-msg" style="display:none"></div>
