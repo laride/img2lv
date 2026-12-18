@@ -9,14 +9,14 @@ import Base from '../layouts/Base.astro'
   </div>
 
   <div class="card">
-    <div class="dropzone" id="dropzone">
-      <input type="file" accept=".bin,.lvgl" id="file-input" style="display:none" />
-      <p class="dropzone-text">
+    <input type="file" accept=".bin,.lvgl" id="file-input" style="display:none" />
+    <button type="button" class="dropzone" id="dropzone">
+      <span class="dropzone-text">
         <strong>Click to browse</strong> or drag and drop
         <br />
         <span style="font-size:0.85rem;margin-top:0.25rem;display:inline-block">LVGL binary file (.bin)</span>
-      </p>
-    </div>
+      </span>
+    </button>
     <div id="file-info" style="display:none;margin-top:1rem;font-size:0.9rem;color:var(--text-secondary)">
       Selected: <strong id="file-name"></strong> (<span id="file-size"></span>)
     </div>
@@ -31,7 +31,7 @@ import Base from '../layouts/Base.astro'
     </button>
   </div>
 
-  <div class="status-msg error" id="error-msg" style="display:none"></div>
+  <div class="status-msg error" id="error-msg" role="alert"></div>
 
   <div class="output-area" id="output-area" style="display:none">
     <div class="output-header">
@@ -62,6 +62,7 @@ import Base from '../layouts/Base.astro'
   const resultImage = document.getElementById('result-image') as HTMLImageElement
 
   let currentFile: File | null = null
+  let requestId = 0
   let resultUrl: string | null = null
 
   function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -71,8 +72,10 @@ import Base from '../layouts/Base.astro'
   }
 
   function handleFile(f: File) {
+    requestId++
     currentFile = f
-    errorMsg.style.display = 'none'
+    convertBtn.textContent = 'Convert'
+    errorMsg.textContent = ''
     outputArea.style.display = 'none'
     downloadBtn.style.display = 'none'
     if (resultUrl) {
@@ -105,16 +108,21 @@ import Base from '../layouts/Base.astro'
 
   convertBtn.addEventListener('click', async () => {
     if (!currentFile) return
+    const file = currentFile
+    const request = ++requestId
     convertBtn.disabled = true
     convertBtn.innerHTML = '<span class="loading-spinner"></span> Convert'
-    errorMsg.style.display = 'none'
+    errorMsg.textContent = ''
     outputArea.style.display = 'none'
     downloadBtn.style.display = 'none'
 
     try {
       await ensureInit()
+      if (request !== requestId) return
       const { lvglToPng, lvglWidth, lvglHeight } = getModule()
-      const input = Buffer.from(await currentFile.arrayBuffer())
+      const bytes = await file.arrayBuffer()
+      if (request !== requestId) return
+      const input = Buffer.from(bytes)
 
       const width = lvglWidth(input)
       const height = lvglHeight(input)
@@ -130,11 +138,13 @@ import Base from '../layouts/Base.astro'
       outputArea.style.display = ''
       downloadBtn.style.display = ''
     } catch (e: any) {
+      if (request !== requestId) return
       errorMsg.textContent = e?.message || String(e)
-      errorMsg.style.display = ''
     } finally {
-      convertBtn.disabled = false
-      convertBtn.textContent = 'Convert'
+      if (request === requestId) {
+        convertBtn.disabled = false
+        convertBtn.textContent = 'Convert'
+      }
     }
   })
 

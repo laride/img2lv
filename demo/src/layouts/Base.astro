@@ -214,7 +214,9 @@ const navLinks = [
     color: var(--text-secondary);
     font-size: 1rem;
     font-weight: 600;
-    transition: all 0.15s ease;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
   .navbar-links a:hover {
@@ -279,7 +281,7 @@ const navLinks = [
 
   .btn-primary {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--bg-primary);
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -358,6 +360,8 @@ const navLinks = [
   }
 
   .dropzone {
+    width: 100%;
+    font: inherit;
     border: 2px dashed var(--border-color);
     border-radius: var(--radius-lg);
     padding: 2.5rem;
@@ -365,6 +369,11 @@ const navLinks = [
     cursor: pointer;
     transition: all 0.2s ease;
     background: var(--bg-primary);
+  }
+
+  .dropzone:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   .dropzone:hover,
@@ -450,7 +459,18 @@ const navLinks = [
     margin-top: 1rem;
   }
 
-  .status-msg.error {
+  .status-msg.notice {
+    background: var(--accent-light);
+    color: var(--text-primary);
+    border-left: 3px solid var(--accent);
+  }
+
+  .status-msg.error:empty {
+    margin: 0;
+    padding: 0;
+  }
+
+  .status-msg.error:not(:empty) {
     background: color-mix(in srgb, var(--error) 10%, transparent);
     color: var(--error);
     border: 1px solid color-mix(in srgb, var(--error) 25%, transparent);
@@ -502,16 +522,37 @@ const navLinks = [
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     .navbar {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
       padding: 0.75rem 1rem;
     }
 
-    .navbar-links a {
-      padding: 0.4rem 0.6rem;
-      font-size: 0.85rem;
+    .navbar-right {
+      flex: 0 0 auto;
+      gap: 0.5rem;
     }
 
+    .external-link {
+      font-size: 0.85rem;
+      gap: 0.2rem;
+    }
+
+    .navbar-links {
+      order: 1;
+      flex: 0 0 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .navbar-links a {
+      padding: 0.4rem 0.25rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 640px) {
     .main-content {
       padding: 1.25rem;
     }
@@ -524,6 +565,7 @@ const navLinks = [
   /* Markdown content (used by Home and Doc pages) */
   .markdown-body {
     line-height: 1.7;
+    overflow-wrap: anywhere;
   }
 
   .markdown-body h1 {
