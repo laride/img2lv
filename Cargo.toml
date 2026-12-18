@@ -1,28 +1,32 @@
+[workspace]
+default-members = ["crates/img2lv"]
+members         = ["crates/img2lv", "crates/img2lv-napi"]
+resolver        = "2"
 
-[package]
-authors     = ["Laride <node@laride.dev>"]
-description = "Convert common static images to/from LVGL v9 image data, with native Node.js and browser support"
-edition     = "2021"
-license     = "MIT"
-name        = "img2lv"
-version     = "0.2.2"
+  [workspace.package]
+  authors    = ["Laride <node@laride.dev>"]
+  edition    = "2021"
+  homepage   = "https://laride.github.io/img2lv/"
+  license    = "MIT"
+  repository = "https://github.com/laride/img2lv"
+  version    = "0.3.0"
 
-[lib]
-crate-type = ["cdylib"]
+  [workspace.dependencies]
+  clap        = { version = "4", features = ["derive"] }
+  exoquant    = "0.2"
+  image       = { version = "0.25", default-features = true }
+  img2lv      = { path = "crates/img2lv", version = "=0.3.0", default-features = false }
+  lz4_flex    = "0.14"
+  napi        = "3.0.0"
+  napi-derive = "3.0.0"
+  png         = "0.18"
+  regex       = "1.10"
+  serde_json  = "1"
+  tempfile    = "3"
+  thiserror   = "2.0"
+  walkdir     = "2"
 
-[dependencies]
-base64      = "0.23"
-exoquant    = "0.2"
-image       = { version = "0.25", default-features = true }
-lz4_flex    = "0.14"
-napi        = "3.0.0"
-napi-derive = "3.0.0"
-png         = "0.18"
-regex       = "1.10"
-thiserror   = "2.0"
-
-[build-dependencies]
-napi-build = "2"
+  napi-build = "2"
 
 [profile.release]
 lto   = true

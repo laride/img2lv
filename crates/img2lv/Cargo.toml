@@ -1,0 +1,38 @@
+[package]
+authors.workspace    = true
+description          = "Convert static images to and from LVGL v9 binary and C image data"
+edition.workspace    = true
+homepage.workspace   = true
+keywords             = ["lvgl", "image", "converter", "embedded"]
+license.workspace    = true
+name                 = "img2lv"
+repository.workspace = true
+version.workspace    = true
+
+[features]
+cli     = ["dep:clap", "dep:walkdir", "dep:serde_json", "dep:tempfile"]
+default = ["cli"]
+
+[[bin]]
+doc               = false
+name              = "img2lv"
+path              = "src/cli/main.rs"
+required-features = ["cli"]
+
+[[test]]
+name              = "cli"
+required-features = ["cli"]
+
+[dependencies]
+clap                = { workspace = true, optional = true }
+exoquant.workspace  = true
+image.workspace     = true
+lz4_flex.workspace  = true
+png.workspace       = true
+serde_json          = { workspace = true, optional = true }
+tempfile            = { workspace = true, optional = true }
+thiserror.workspace = true
+walkdir             = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+regex.workspace = true

@@ -2,7 +2,17 @@
 
 Convert common static images (PNG, JPEG, WebP, BMP, etc.) to and from LVGL v9 image data.
 
-Supports Node.js and Browser (via WebAssembly). Compatibility with other JS runtimes such as Deno and Bun has not been tested.
+The [Rust library](crates/img2lv/README.md), [CLI](crates/img2lv/README.md#command-line) and npm bindings for Node.js and browsers (WebAssembly) share the same conversion code.
+
+```sh
+cargo add img2lv --no-default-features
+cargo install img2lv
+img2lv encode assets/ -o generated/ --cf RGB565
+```
+
+## JavaScript
+
+Compatibility with other JS runtimes such as Deno and Bun has not been tested.
 
 You can try out the features of this repository online at https://laride.github.io/img2lv/.
 
@@ -227,7 +237,9 @@ yarn format
 
 # Lint
 yarn lint # JS
-cargo clippy # Rust
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo run -p img2lv -- --help
 ```
 
 > **Tip:** Before submitting a PR, make sure to run at least one build, format the code, and run both the JS and Rust lint checks.
@@ -254,6 +266,12 @@ Most behaviors are intentionally kept compatible with that version, but there ar
 - Fully transparent RGB variants may be normalized or merged during indexed conversion so visually identical transparent pixels do not consume multiple palette entries.
 - `ARGB8888_PREMULTIPLIED` is decoded back to straight-alpha RGBA/PNG by un-premultiplying the stored RGB channels, instead of reproducing the Python script's decode behavior byte-for-byte.
 - Premultiplication math is not identical in every format. In particular, some Rust paths use `/ 255` where the Python script uses `>> 8`, so `premultiply=true` output is not guaranteed to be byte-identical to the reference implementation.
+
+## Releases
+
+Keep the workspace version, exact core dependency and npm version in sync. Regenerate Cargo.lock and the JS bindings, run the tests, and tag the tested main commit with `vX.Y.Z`. CI validates the versions and ancestry before publishing img2lv to npm and crates.io. The N-API crate stays private.
+
+Rust releases use crates.io Trusted Publishing via GitHub Actions OIDC. Before tagging the first automated release, register this repository and workflow `CI.yml` as a trusted publisher on `img2lv`. Use a fresh version for the release. Rerun failed jobs to resume a partially completed release.
 
 ## License
 
