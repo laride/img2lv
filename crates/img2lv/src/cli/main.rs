@@ -13,8 +13,7 @@ fn process(job: &Job, task: &Task) -> Result<Option<Value>> {
   let data = match &job.action {
     Action::Encode(options, _) => {
       if let Some(name) = &task.symbol {
-        img2lv::image_to_c(&input, &task.input.to_string_lossy(), Some(name), *options)?
-          .into_bytes()
+        img2lv::image_to_c(&input, name, *options)?.into_bytes()
       } else {
         img2lv::image_to_bin(&input, *options)?
       }

@@ -3,7 +3,16 @@ import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { imageToBin, imageToC, lvglToPng, lvglToRgba, lvglWidth, lvglHeight, ColorFormat } from '../index'
+import {
+  generateCSymbol,
+  imageToBin,
+  imageToC,
+  lvglToPng,
+  lvglToRgba,
+  lvglWidth,
+  lvglHeight,
+  ColorFormat,
+} from '../index'
 
 const IMG_DIR = join(dirname(fileURLToPath(import.meta.url)), 'images')
 const isWasiBinding = process.env.NAPI_RS_FORCE_WASI != null || (process.arch as string) === 'wasm32'
@@ -152,6 +161,24 @@ test('imageToC with custom output name', (t) => {
   const cSource = imageToC(png, 'test.png', 'my_icon', { cf: 'RGB565' })
   t.true(cSource.includes('my_icon_map[]'))
   t.true(cSource.includes('lv_image_dsc_t my_icon'))
+})
+
+test('imageToC rejects invalid explicit C identifiers', (t) => {
+  const png = loadTestImage('fixture-transparent-variants.png')
+  for (const name of ['int', '2icon', 'bad-name', '']) {
+    t.throws(() => imageToC(png, 'for.png', name, { cf: 'RGB565' }), { message: /invalid C identifier/ })
+  }
+})
+
+test('generateCSymbol previews the C descriptor name when outputName is null', (t) => {
+  const png = loadTestImage('fixture-transparent-variants.png')
+  for (const file of ['my-icon.png', 'my icon.png', '123.png', 'int.png', '图标.png']) {
+    const symbol = generateCSymbol(file)
+    t.regex(symbol, /^[a-zA-Z_][a-zA-Z_0-9]*$/)
+    t.true(imageToC(png, file, null, { cf: 'RGB565' }).includes(`lv_image_dsc_t ${symbol} =`))
+  }
+  t.is(generateCSymbol('int.png'), 'img_int')
+  t.regex(generateCSymbol('图标.png'), /^img_[0-9a-f]{8}$/)
 })
 
 cArrayDecodeTest('C array roundtrip exposes correct dimensions', (t) => {

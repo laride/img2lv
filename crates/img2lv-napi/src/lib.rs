@@ -141,6 +141,12 @@ pub fn image_to_bin(input: Buffer, options: ConvertOptions) -> Result<Buffer> {
   Ok(result.into())
 }
 
+/// Preview the C symbol used by imageToC when outputName is omitted.
+#[napi(js_name = "generateCSymbol")]
+pub fn generate_c_symbol(input_name: String) -> String {
+  convert::generate_c_symbol(&input_name)
+}
+
 /// Convert a common image into an LVGL v9 C source file ready for compilation.
 ///
 /// `inputName` is the original filename (used to derive the C variable name
@@ -153,13 +159,8 @@ pub fn image_to_c(
   output_name: Option<String>,
   options: ConvertOptions,
 ) -> Result<String> {
-  convert::image_to_c(
-    &input,
-    &input_name,
-    output_name.as_deref(),
-    options_to_convert(options),
-  )
-  .map_err(to_napi_err)
+  let symbol = output_name.unwrap_or_else(|| convert::generate_c_symbol(&input_name));
+  convert::image_to_c(&input, &symbol, options_to_convert(options)).map_err(to_napi_err)
 }
 
 /// Options for decoding an LVGL image back to a standard format.

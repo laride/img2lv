@@ -318,15 +318,12 @@ pub fn image_to_bin(input: &[u8], options: ConvertOptions) -> Result<Vec<u8>> {
   image.to_bin(options.compress)
 }
 
-/// Generate C source. The optional output name overrides the input filename stem.
-pub fn image_to_c(
-  input: &[u8],
-  input_name: &str,
-  output_name: Option<&str>,
-  options: ConvertOptions,
-) -> Result<String> {
+/// Generate C source using an explicit, valid C identifier.
+/// Use [generate_c_symbol] to derive one from a filename if needed.
+pub fn image_to_c(input: &[u8], symbol: &str, options: ConvertOptions) -> Result<String> {
+  validate_c_identifier(symbol)?;
   let image = LvglImage::from_encoded(input, options)?;
-  image.to_c_array(input_name, output_name, options.compress)
+  image.to_c_array(symbol, options.compress)
 }
 
 /// Decode a resource into a PNG file in memory.

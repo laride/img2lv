@@ -844,6 +844,7 @@ module.exports.__napiBindingTarget = __napiStampBindingTarget(nativeBinding, __n
 module.exports = nativeBinding
 module.exports.ColorFormat = nativeBinding.ColorFormat
 module.exports.CompressMethod = nativeBinding.CompressMethod
+module.exports.generateCSymbol = nativeBinding.generateCSymbol
 module.exports.imageToBin = nativeBinding.imageToBin
 module.exports.imageToC = nativeBinding.imageToC
 module.exports.lvglHeight = nativeBinding.lvglHeight

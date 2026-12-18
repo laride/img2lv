@@ -141,7 +141,18 @@ Convert an encoded image to a LVGL C source file.
 
 **Returns:** `string` — C source code containing the `lv_image_dsc_t` descriptor
 
-The same dimension and stride limits from `imageToBin()` apply here.
+The same dimension and stride limits from `imageToBin()` apply here. An explicit `outputName` must be an ASCII C identifier and cannot be a C keyword. Pass `null` to derive a valid symbol automatically.
+
+### `generateCSymbol(inputName)`
+
+Preview the symbol used by `imageToC` when `outputName` is null. The helper removes the directory and extension, replaces punctuation and spaces with underscores, and prefixes digit-leading names and C keywords with `img_`. Non-Latin stems without ASCII letters or digits get a stable hash suffix. Automatic naming is silent. Different filenames can produce the same symbol, so check for duplicates when combining resources.
+
+```typescript
+generateCSymbol('my-icon.png') // my_icon
+generateCSymbol('123.png') // img_123
+generateCSymbol('int.png') // img_int
+generateCSymbol('图标.png') // img_ followed by eight hex digits
+```
 
 ### `lvglToPng(input, options?)`
 

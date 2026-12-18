@@ -42,15 +42,7 @@ impl LvglImage {
     Ok(image)
   }
 
-  pub fn to_c_array(
-    &self,
-    filename: &str,
-    output_name: Option<&str>,
-    compress: CompressMethod,
-  ) -> Result<String> {
-    let stem = output_name
-      .map(str::to_string)
-      .unwrap_or_else(|| c_var_name(filename));
+  pub fn to_c_array(&self, symbol: &str, compress: CompressMethod) -> Result<String> {
     let data = compress_wrapped(self.cf, compress, &self.data)?;
     let mut flags = String::from("0");
     if compress != CompressMethod::None {
@@ -59,7 +51,7 @@ impl LvglImage {
     if self.premultiplied {
       flags.push_str(" | LV_IMAGE_FLAGS_PREMULTIPLIED");
     }
-    let macro_name = format!("LV_ATTRIBUTE_{}", stem.to_ascii_uppercase());
+    let macro_name = format!("LV_ATTRIBUTE_{}", symbol.to_ascii_uppercase());
     let version = env!("CARGO_PKG_VERSION");
     let mut out = format!(
       r#"
@@ -87,7 +79,7 @@ impl LvglImage {
 
 static const
 LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST {macro_name}
-uint8_t {stem}_map[] = {{
+uint8_t {symbol}_map[] = {{
 "#
     );
     write_c_bytes(
@@ -104,7 +96,7 @@ uint8_t {stem}_map[] = {{
       r#"
 }};
 
-const lv_image_dsc_t {stem} = {{
+const lv_image_dsc_t {symbol} = {{
   .header = {{
     .magic = LV_IMAGE_HEADER_MAGIC,
     .cf = LV_COLOR_FORMAT_{},
@@ -114,8 +106,8 @@ const lv_image_dsc_t {stem} = {{
     .stride = {},
     .reserved_2 = 0,
   }},
-  .data_size = sizeof({stem}_map),
-  .data = {stem}_map,
+  .data_size = sizeof({symbol}_map),
+  .data = {symbol}_map,
   .reserved = NULL,
 }};
 
@@ -167,12 +159,4 @@ fn parse_c_bytes(source: &str) -> Result<Vec<u8>> {
     out.push(value);
   }
   Ok(out)
-}
-
-fn c_var_name(filename: &str) -> String {
-  std::path::Path::new(filename)
-    .file_stem()
-    .and_then(|s| s.to_str())
-    .unwrap_or("image")
-    .replace(['-', '.'], "_")
 }

@@ -89,6 +89,20 @@ fn file_directory_conflicts_abort_before_writing() {
 }
 
 #[test]
+fn keyword_is_a_usage_error_before_writing() {
+  let dir = tempfile::tempdir().unwrap();
+  let d = dir.path();
+  fs::write(d.join("icon.ppm"), PIXEL).unwrap();
+  let result = cli(
+    d,
+    &["encode", "icon.ppm", "-o", "icon.c", "--name", "int"],
+    2,
+  );
+  assert!(String::from_utf8_lossy(&result.stderr).contains("invalid C identifier"));
+  assert!(!d.join("icon.c").exists());
+}
+
+#[test]
 fn batch_skips_unsupported_formats_and_reports_intrinsic_premultiplication() {
   let dir = tempfile::tempdir().unwrap();
   let d = dir.path();
@@ -131,4 +145,35 @@ fn force_rejects_aliased_output_directories_before_writing() {
   fs::write(&dest, b"original").unwrap();
   cli(d, &["encode", "in", "-o", "out", "--force"], 1);
   assert_eq!(fs::read(dest).unwrap(), b"original");
+}
+
+#[test]
+fn only_automatically_repaired_symbols_warn() {
+  let dir = tempfile::tempdir().unwrap();
+  let d = dir.path();
+  for (input, expected, warning) in [
+    ("my-icon.ppm", "my_icon", false),
+    ("my icon.ppm", "my_icon", true),
+    ("for.ppm", "img_for", true),
+  ] {
+    fs::write(d.join(input), PIXEL).unwrap();
+    let result = cli(d, &["encode", input, "-o", "icon.c", "--force"], 0);
+    let err = String::from_utf8(result.stderr).unwrap();
+    assert_eq!(err.contains("warning:"), warning);
+    if warning {
+      assert!(err.contains(input) && err.contains(expected));
+    }
+    assert!(fs::read_to_string(d.join("icon.c"))
+      .unwrap()
+      .contains(&format!("lv_image_dsc_t {expected} =")));
+  }
+  let result = cli(
+    d,
+    &["encode", "for.ppm", "-o", "custom.c", "--name", "custom"],
+    0,
+  );
+  assert!(result.stderr.is_empty());
+  assert!(fs::read_to_string(d.join("custom.c"))
+    .unwrap()
+    .contains("lv_image_dsc_t custom ="));
 }

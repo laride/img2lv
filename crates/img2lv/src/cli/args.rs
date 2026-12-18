@@ -167,12 +167,7 @@ impl Command {
       if batch || format != "c" {
         return Err("--name requires single-file C output".into());
       }
-      if name.is_empty()
-        || name.starts_with(|c: char| c.is_ascii_digit())
-        || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-      {
-        return Err("invalid C symbol".into());
-      }
+      img2lv::validate_c_identifier(name).map_err(|err| err.to_string())?;
     }
     Ok(Job {
       input: files.input,
