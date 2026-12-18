@@ -16,5 +16,7 @@ function getStringEnumValues(enumName: string): string[] {
   throw new Error(`Could not find enum ${enumName} in img2lv/index.d.ts`)
 }
 
-export const COLOR_FORMATS = getStringEnumValues('ColorFormat')
+// The public enum includes LVGL formats that the image encoder cannot produce.
+const unsupportedFormats = new Set(['UNKNOWN', 'RAW', 'RAW_ALPHA'])
+export const COLOR_FORMATS = getStringEnumValues('ColorFormat').filter((format) => !unsupportedFormats.has(format))
 export const COMPRESS_METHODS = getStringEnumValues('CompressMethod')

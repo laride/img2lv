@@ -13,23 +13,25 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
   </div>
 
   <div class="card">
-    <div class="dropzone" id="dropzone">
-      <input type="file" accept="image/*" id="file-input" style="display:none" />
-      <p class="dropzone-text">
+    <input type="file" accept="image/*" id="file-input" style="display:none" />
+    <button type="button" class="dropzone" id="dropzone">
+      <span class="dropzone-text">
         <strong>Click to browse</strong> or drag and drop
         <br />
         <span style="font-size:0.85rem;margin-top:0.25rem;display:inline-block">PNG, JPEG, WebP, BMP, etc.</span>
-      </p>
-    </div>
+      </span>
+    </button>
     <div class="preview-container" id="preview-container" style="display:none">
       <img id="preview-image" alt="Preview" class="preview-image" />
     </div>
   </div>
 
-  <div class="card" style="margin-top:1rem">
+  <div class="card" id="options" style="margin-top:1rem">
     <div class="options-grid">
       <div class="form-group">
-        <label class="form-label">Color Format</label>
+        <label class="form-label" for="cf-select">
+          Color Format
+        </label>
         <select class="form-select" id="cf-select">
           {COLOR_FORMATS.map((fmt) => (
             <option value={fmt} selected={fmt === 'OPTIMIZED'}>
@@ -39,7 +41,9 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Compression</label>
+        <label class="form-label" for="compress-select">
+          Compression
+        </label>
         <select class="form-select" id="compress-select">
           {COMPRESS_METHODS.map((m) => (
             <option value={m}>{m}</option>
@@ -47,14 +51,18 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Output Format</label>
+        <label class="form-label" for="output-mode">
+          Output Format
+        </label>
         <select class="form-select" id="output-mode">
           <option value="bin">Binary (.bin)</option>
           <option value="c">C Source (.c)</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Stride Align</label>
+        <label class="form-label" for="align-input">
+          Stride Align
+        </label>
         <input class="form-input" type="number" min="1" value="1" id="align-input" />
       </div>
     </div>
@@ -77,7 +85,10 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
     </button>
   </div>
 
-  <div class="status-msg error" id="error-msg" style="display:none"></div>
+  <div class="status-msg notice" id="settings-notice" role="status" hidden>
+    Settings changed. Convert again to update the result.
+  </div>
+  <div class="status-msg error" id="error-msg" role="alert"></div>
 
   <div class="output-area" id="output-area" style="display:none">
     <div class="output-header">
@@ -94,7 +105,7 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
 <script>
   import { Buffer } from 'buffer'
   ;(globalThis as any).Buffer = Buffer
-  import { ensureInit, getModule } from '../lib/img2lv'
+  import { ensureInit, getModule, type ConvertOptions } from '../lib/img2lv'
 
   const dropzone = document.getElementById('dropzone')!
   const fileInput = document.getElementById('file-input') as HTMLInputElement
@@ -115,7 +126,32 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
   const outputCode = document.getElementById('output-code')!
 
   let currentFile: File | null = null
-  let resultData: ArrayBuffer | null = null
+  let requestId = 0
+  let result: { file: File; settings: string } | null = null
+  const notice = document.getElementById('settings-notice')!
+  if (navigator.language.startsWith('zh')) {
+    notice.lang = 'zh'
+    notice.textContent = '配置选项已修改，请重新生成'
+  }
+
+  function settings() {
+    return {
+      format: outputMode.value,
+      options: {
+        cf: cfSelect.value as ConvertOptions['cf'],
+        compress: compressSelect.value as ConvertOptions['compress'],
+        align: parseInt(alignInput.value) || 1,
+        premultiply: premultiplyCheck.checked,
+        rgb565Dither: ditherCheck.checked,
+      },
+    }
+  }
+
+  function updateNotice() {
+    notice.hidden = !result || result.settings === JSON.stringify(settings())
+  }
+
+  document.getElementById('options')!.addEventListener('input', updateNotice)
 
   function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
     const copy = new Uint8Array(bytes.byteLength)
@@ -124,11 +160,15 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
   }
 
   function handleFile(f: File) {
+    requestId++
     currentFile = f
-    errorMsg.style.display = 'none'
+    convertBtn.textContent = 'Convert'
+    errorMsg.textContent = ''
     outputArea.style.display = 'none'
     downloadBtn.style.display = 'none'
-    resultData = null
+    result = null
+    updateNotice()
+    if (previewImage.src) URL.revokeObjectURL(previewImage.src)
     previewImage.src = URL.createObjectURL(f)
     previewContainer.style.display = ''
     convertBtn.disabled = false
@@ -154,59 +194,50 @@ import { COLOR_FORMATS, COMPRESS_METHODS } from '../lib/dts-enums'
 
   convertBtn.addEventListener('click', async () => {
     if (!currentFile) return
+    const file = currentFile
+    const request = ++requestId
+    const config = settings()
     convertBtn.disabled = true
     convertBtn.innerHTML = '<span class="loading-spinner"></span> Convert'
-    errorMsg.style.display = 'none'
-    outputArea.style.display = 'none'
-    downloadBtn.style.display = 'none'
-
+    errorMsg.textContent = ''
     try {
       await ensureInit()
+      if (request !== requestId) return
       const { generateCSymbol, imageToBin, imageToC } = getModule()
-      const input = Buffer.from(await currentFile.arrayBuffer())
-      const options: any = {
-        cf: cfSelect.value,
-        compress: compressSelect.value,
-        align: parseInt(alignInput.value) || 1,
-        premultiply: premultiplyCheck.checked,
-        rgb565Dither: ditherCheck.checked,
-      }
-
-      if (outputMode.value === 'bin') {
-        const bin = imageToBin(input, options)
-        resultData = toArrayBuffer(bin)
-        outputStats.textContent = `${(resultData.byteLength / 1024).toFixed(2)} KB`
-        outputBinMsg.style.display = ''
-        outputCode.style.display = 'none'
-      } else {
-        const symbol = generateCSymbol(currentFile.name)
-        const cSource = imageToC(input, currentFile.name, symbol, options)
-        resultData = toArrayBuffer(new TextEncoder().encode(cSource))
-        outputStats.textContent = `${symbol} · ${(resultData.byteLength / 1024).toFixed(2)} KB`
-        outputCode.textContent = cSource
-        outputCode.style.display = ''
-        outputBinMsg.style.display = 'none'
-      }
+      const bytes = await file.arrayBuffer()
+      if (request !== requestId) return
+      const input = Buffer.from(bytes)
+      const { format, options } = config
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'output'
+      const binary = format === 'bin'
+      const symbol = binary ? '' : generateCSymbol(file.name)
+      const data = binary ? toArrayBuffer(imageToBin(input, options)) : imageToC(input, file.name, symbol, options)
+      const output = new File([data], baseName + '.' + format, { type: 'application/octet-stream' })
+      result = { file: output, settings: JSON.stringify(config) }
+      outputStats.textContent = [symbol, `${(output.size / 1024).toFixed(2)} KB`].filter(Boolean).join(' · ')
+      outputCode.textContent = typeof data === 'string' ? data : ''
+      outputCode.style.display = binary ? 'none' : ''
+      outputBinMsg.style.display = binary ? '' : 'none'
+      updateNotice()
       outputArea.style.display = ''
       downloadBtn.style.display = ''
     } catch (e: any) {
+      if (request !== requestId) return
       errorMsg.textContent = e?.message || String(e)
-      errorMsg.style.display = ''
     } finally {
-      convertBtn.disabled = false
-      convertBtn.textContent = 'Convert'
+      if (request === requestId) {
+        convertBtn.disabled = false
+        convertBtn.textContent = 'Convert'
+      }
     }
   })
 
   downloadBtn.addEventListener('click', () => {
-    if (!resultData || !currentFile) return
-    const ext = outputMode.value === 'bin' ? '.bin' : '.c'
-    const baseName = currentFile.name.replace(/\.[^.]+$/, '') || 'output'
-    const blob = new Blob([resultData], { type: 'application/octet-stream' })
-    const url = URL.createObjectURL(blob)
+    if (!result) return
+    const url = URL.createObjectURL(result.file)
     const a = document.createElement('a')
     a.href = url
-    a.download = baseName + ext
+    a.download = result.file.name
     a.click()
     URL.revokeObjectURL(url)
   })
