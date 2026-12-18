@@ -10,13 +10,16 @@ env:
       - main
     tags:
       - 'v*'
-    paths-ignore:
+    paths-ignore: &non-library-paths
+      - demo/**
+      - .github/workflows/deploy-demo.yml
       - '**/*.md'
       - LICENSE
       - '**/*.gitignore'
       - .editorconfig
       - docs/**
-  pull_request: null
+  pull_request:
+    paths-ignore: *non-library-paths
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

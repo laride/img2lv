@@ -7,3 +7,8 @@ img2lv.wasi.cjs
 wasi-worker-browser.mjs
 wasi-worker.mjs
 .yarnrc.yml
+
+demo/.astro/
+demo/dist/
+demo/src/generated/
+demo/public/coi-serviceworker.min.js

@@ -2,7 +2,7 @@
 
 Convert common static images (PNG, JPEG, WebP, BMP, etc.) to and from LVGL v9 image data.
 
-The [Rust library](crates/img2lv/README.md), [CLI](crates/img2lv/README.md#command-line) and npm bindings for Node.js and browsers (WebAssembly) share the same conversion code.
+The [Rust library](https://github.com/laride/img2lv/blob/main/crates/img2lv/README.md), [CLI](https://github.com/laride/img2lv/blob/main/crates/img2lv/README.md#command-line) and npm bindings for Node.js and browsers (WebAssembly) share the same conversion code.
 
 ```sh
 cargo add img2lv --no-default-features
@@ -254,6 +254,18 @@ cargo run -p img2lv -- --help
 ```
 
 > **Tip:** Before submitting a PR, make sure to run at least one build, format the code, and run both the JS and Rust lint checks.
+
+### Web demo and API documentation
+
+The private Astro workspace uses the local WASM build, the root README and `index.d.ts`. After `yarn install`, run:
+
+```sh
+rustup target add wasm32-wasip1-threads
+yarn build:wasm
+yarn demo:dev
+```
+
+Open `http://localhost:4321/img2lv/`. Rebuild WASM after editing Rust. Run `yarn demo:check` and `yarn demo:build` to verify the site. GitHub Actions builds the demo on pull requests and deploys `demo/dist` from `main` to GitHub Pages.
 
 ### Cross-compilation
 

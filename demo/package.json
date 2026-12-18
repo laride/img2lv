@@ -1,0 +1,49 @@
+{
+  "name": "img2lv-demo",
+  "version": "0.0.0",
+  "description": "Web demo & docs for img2lv",
+  "type": "module",
+  "scripts": {
+    "dev": "yarn docs:gen && astro dev",
+    "build": "yarn docs:gen && astro build",
+    "preview": "astro preview",
+    "docs:gen": "typedoc",
+    "format": "prettier . -w",
+    "lint": "oxlint .",
+    "check": "yarn docs:gen && astro check"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "astro": "^7.5.2",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "buffer": "^6.0.3"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "semi": false,
+    "trailingComma": "all",
+    "singleQuote": true,
+    "arrowParens": "always",
+    "plugins": [
+      "prettier-plugin-astro"
+    ],
+    "overrides": [
+      {
+        "files": "*.astro",
+        "options": {
+          "parser": "astro"
+        }
+      }
+    ]
+  },
+  "private": true
+}
