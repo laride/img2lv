@@ -1,0 +1,13 @@
+{
+  "entryPoints": ["../index.d.ts"],
+  "plugin": ["typedoc-plugin-markdown"],
+  "out": "src/generated",
+  "tsconfig": "tsconfig.typedoc.json",
+  "readme": "none",
+  "hidePageHeader": true,
+  "hideGroupHeadings": true,
+  "hideBreadcrumbs": true,
+  "disableSources": true,
+  "outputFileStrategy": "modules",
+  "flattenOutputFiles": true
+}
